@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ShopSphere.Application/ShopSphere.Application.csproj" />
+  <Project Path="ShopSphere.Domain/ShopSphere.Domain.csproj" />
+  <Project Path="ShopSphere.Infrastructure/ShopSphere.Infrastructure.csproj" />
+  <Project Path="ShopSphere.Tests/ShopSphere.Tests.csproj" Id="c229a2c9-cd8a-4779-9568-3678a7bd4408" />
+  <Project Path="ShopSpherev1/ShopSpherev1.csproj" />
+</Solution>

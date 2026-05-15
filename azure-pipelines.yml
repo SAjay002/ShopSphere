@@ -1,0 +1,56 @@
+trigger:
+- master
+
+pool:
+  name: 'Default' 
+
+variables:
+  buildConfiguration: 'Release'
+  NODE_TLS_REJECT_UNAUTHORIZED: 0
+
+steps:
+- script: |
+    cd ShopSphere/ShopSphereFrontend-Develop/shopsphere-ui
+    npm install && npm run build
+  displayName: 'Build React (Vite)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish .NET API'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: '**/ShopSpherev1.csproj' 
+    arguments: '--configuration $(buildConfiguration) --output "$(Build.ArtifactStagingDirectory)/publish_output" --runtime win-x86 --self-contained true'
+    zipAfterPublish: false
+
+- task: CopyFiles@2
+  displayName: 'Copy React to wwwroot'
+  inputs:
+    SourceFolder: 'ShopSphere/ShopSphereFrontend-Develop/shopsphere-ui/dist'
+    Contents: '**'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)/publish_output/ShopSpherev1/wwwroot' 
+
+- task: ArchiveFiles@2
+  displayName: 'Zip Combined App'
+  inputs:
+    rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish_output/ShopSpherev1'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/ShopSphere.zip'
+    replaceExistingArchive: true
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Upload Artifact'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)/ShopSphere.zip'
+    ArtifactName: 'drop'
+
+- task: AzureRmWebAppDeployment@4
+  displayName: 'Deploy to Azure'
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'ShopSphereServiceConnection' 
+    appType: 'webApp'
+    WebAppName: 'ShopSphere'
+    packageForLinux: '$(Build.ArtifactStagingDirectory)/ShopSphere.zip'
+    TakeAppOfflineFlag: true
